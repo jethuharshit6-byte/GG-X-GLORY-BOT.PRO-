@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FF.glory.Pro — Official Guild Glory Store</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070a14;
+      --card: #111827;
+      --border: rgba(255, 255, 255, 0.09);
+      --accent: #ff6b00;
+      --gold: #fbbf24;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: radial-gradient(circle at top, #17203a 0%, var(--bg) 55%); color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.5; overflow-x: hidden; }
+
+    /* STARTING INTRO SPLASH */
+    #introScreen {
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at center, #1a2342 0%, #05070e 100%);
+      z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    #introScreen.hide { opacity: 0; visibility: hidden; }
+    .intro-logo {
+      font-family: 'Orbitron', sans-serif; font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 800;
+      background: linear-gradient(90deg, #ff6b00, #fbbf24, #ff6b00); background-size: 200% auto;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      animation: shine 1.8s linear infinite, popIn 0.7s ease;
+    }
+    .intro-sub { color: var(--muted); font-size: 0.85rem; margin-top: 6px; letter-spacing: 2px; text-transform: uppercase; }
+    .loader-bar { width: 210px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 99px; margin-top: 20px; overflow: hidden; }
+    .loader-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff6b00, #fbbf24); animation: loadProgress 1.2s ease-out forwards; }
+    @keyframes loadProgress { to { width: 100%; } }
+    @keyframes shine { to { background-position: 200% center; } }
+    @keyframes popIn { 0% { opacity: 0; transform: scale(0.85); } 100% { opacity: 1; transform: scale(1); } }
+
+    header { background: rgba(7, 10, 20, 0.92); backdrop-filter: blur(12px); padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 30; }
+    .logo { font-family: 'Orbitron', sans-serif; font-size: 1.35rem; font-weight: 800; background: linear-gradient(90deg, #ff6b00, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .nav-btns button { background: #1e293b; color: #fff; border: 1px solid var(--border); padding: 7px 14px; border-radius: 8px; font-weight: 600; margin-left: 6px; cursor: pointer; }
+    .nav-btns .primary { background: linear-gradient(135deg, #ff6b00, #ea580c); border: none; }
+    .container { max-width: 1020px; margin: 0 auto; padding: 18px; }
+
+    .announce-card { background: var(--card); border: 1px solid rgba(255,107,0,0.4); border-radius: 14px; overflow: hidden; margin-bottom: 24px; }
+    .announce-card img { width: 100%; height: 170px; object-fit: cover; display: block; }
+    .announce-text { padding: 14px 18px; }
+    .badge-live { background: #22c55e; color: #000; font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 99px; margin-right: 6px; }
+
+    .hero { text-align: center; padding: 36px 18px; background: linear-gradient(180deg, rgba(255,107,0,0.14), rgba(17,24,39,0.9)); border: 1px solid var(--border); border-radius: 18px; margin-bottom: 32px; }
+    .hero h1 { font-family: 'Orbitron', sans-serif; font-size: clamp(1.65rem, 4vw, 2.5rem); margin-bottom: 10px; }
+    .hero h1 span { color: var(--accent); font-style: italic; }
+    .hero p { color: var(--muted); max-width: 540px; margin: 0 auto 20px; font-size: 0.95rem; }
+    .cta-btn { background: linear-gradient(135deg, #ff6b00, #f59e0b); color: #fff; border: none; padding: 13px 28px; border-radius: 10px; font-weight: 700; font-size: 1rem; cursor: pointer; box-shadow: 0 6px 20px rgba(255,107,0,0.4); }
+    .pills { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; font-size: 0.82rem; color: #cbd5e1; }
+    .pills span { background: rgba(255,255,255,0.05); padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border); }
+
+    h2 { font-family: 'Orbitron', sans-serif; font-size: 1.35rem; margin-bottom: 16px; border-left: 4px solid var(--accent); padding-left: 10px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 18px; margin-bottom: 36px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; position: relative; transition: 0.25s; }
+    .card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 12px 28px rgba(0,0,0,0.55); }
+    .card.popular { border: 1.5px solid var(--gold); }
+    .pop-tag { position: absolute; top: 10px; right: 10px; background: var(--gold); color: #000; font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 99px; z-index: 2; }
+    .card-img { width: 100%; height: 140px; object-fit: cover; border-bottom: 1px solid var(--border); display: block; }
+    .card-body { padding: 16px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .card h3 { font-size: 1.12rem; margin-bottom: 4px; color: #fff; }
+    .price { font-size: 1.75rem; font-weight: 800; color: var(--gold); margin-bottom: 10px; }
+    .price small { font-size: 0.82rem; color: var(--muted); font-weight: 500; }
+    .card ul { list-style: none; margin-bottom: 16px; font-size: 0.88rem; color: #cbd5e1; }
+    .card ul li { margin-bottom: 6px; }
+    .card ul li::before { content: "⚡ "; }
+    .buy-btn { width: 100%; background: linear-gradient(135deg, #ff6b00, #ea580c); color: #fff; border: none; padding: 11px; border-radius: 9px; font-weight: 700; cursor: pointer; font-size: 0.95rem; text-align: center; display: inline-block; text-decoration: none; }
+
+    .box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 28px; }
+    .proof-img { width: 100%; max-width: 480px; border-radius: 12px; border: 1px solid var(--border); display: block; margin: 12px auto 0; }
+    .sold-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; text-align: center; }
+    .sold-item { background: rgba(255,255,255,0.03); border: 1px solid var(--border); padding: 14px; border-radius: 12px; }
+    .sold-item strong { display: block; font-size: 1.4rem; color: var(--accent); font-family: 'Orbitron', sans-serif; }
+
+    input, textarea { width: 100%; background: #0f172a; border: 1px solid var(--border); color: #fff; padding: 11px; border-radius: 9px; margin-bottom: 10px; font-family: inherit; }
+    footer { text-align: center; padding: 24px; color: #64748b; font-size: 0.85rem; border-top: 1px solid var(--border); margin-top: 20px; }
+
+    .float-bar { position: fixed; bottom: 16px; right: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 40; }
+    .f-btn { padding: 11px 16px; border-radius: 99px; font-weight: 700; font-size: 0.88rem; border: none; cursor: pointer; color: #fff; text-decoration: none; box-shadow: 0 6px 20px rgba(0,0,0,0.45); display: flex; align-items: center; gap: 6px; }
+    .tg-btn { background: #0088cc; }
+    .ai-btn { background: linear-gradient(135deg, #ff6b00, #ea580c); }
+
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); justify-content: center; align-items: center; padding: 16px; z-index: 50; }
+    .modal-box { background: #111827; border: 1px solid var(--border); border-radius: 16px; padding: 22px; max-width: 370px; width: 100%; }
+    .close { float: right; cursor: pointer; color: var(--muted); font-size: 1.4rem; }
+    .chat-box { position: fixed; bottom: 115px; right: 16px; width: 295px; background: #111827; border: 1px solid var(--accent); border-radius: 14px; padding: 14px; display: none; z-index: 45; box-shadow: 0 10px 30px rgba(0,0,0,0.75); }
+    .chat-msg { background: #1e293b; padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; margin: 10px 0; color: #e2e8f0; }
+  </style>
+</head>
+<body>
+
+<!-- STARTING INTRO -->
+<div id="introScreen">
+  <div class="intro-logo">FF.glory.Pro</div>
+  <div class="intro-sub">Initializing Glory Servers...</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<header>
+  <div class="logo">FF.glory.Pro</div>
+  <div class="nav-btns">
+    <button onclick="openModal('loginModal')">Log in</button>
+    <button class="primary" onclick="openModal('signupModal')">Sign up</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Banner with Real Image -->
+  <div class="announce-card">
+    <img src="https://postimg.cc" alt="FF.glory.Pro Banner" />
+    <div class="announce-text">
+      <span class="badge-live">NEW UPDATE</span>
+      <strong>Announcements:</strong> New high-speed Glory APK launched! Instant activation via Telegram.
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>Push your guild to the <span>top.</span></h1>
+    <p>Glory bots that run around the clock. Choose your package below and join our Telegram group for instant activation.</p>
+    <a href="#plans"><button class="cta-btn">Buy Bots Now</button></a>
+    <div class="pills">
+      <span>✅ Verified Payments</span>
+      <span>⚡ Instant Activation</span>
+      <span>🛡️ 30-Day Runtime</span>
+    </div>
+  </div>
+
+  <!-- 4 PLANS (DIRECT HTML - NEVER FAILS) -->
+  <h2 id="plans">Choose Your Bots</h2>
+  <div class="grid">
+
+    <!-- Plan 1 -->
+    <div class="card">
+      <img class="card-img" src="https://postimg.cc" alt="FF.glory Classic" />
+      <div class="card-body">
+        <div>
+          <h3>FF.glory Classic</h3>
+          <div class="price">₹20 <small>for 4 bots</small></div>
+          <ul>
+            <li>4 bots</li>
+            <li>50,000 glory</li>
+            <li>30 days runtime</li>
+          </ul>
+        </div>
+        <button class="buy-btn" onclick="openTelegram()">Buy now</button>
+      </div>
+    </div>
+
+    <!-- Plan 2 -->
+    <div class="card popular">
+      <div class="pop-tag">MOST POPULAR</div>
+      <img class="card-img" src="https://postimg.cc" alt="FF.glory Elite" />
+      <div class="card-body">
+        <div>
+          <h3>FF.glory Elite</h3>
+          <div class="price">₹40 <small>for 8 bots</small></div>
+          <ul>
+            <li>8 glory bots</li>
+            <li>Runs for 30 days</li>
+            <li>Delivery within 24h</li>
+            <li>Basic support</li>
+          </ul>
+        </div>
+        <button class="buy-btn" onclick="openTelegram()">Buy now</button>
+      </div>
+    </div>
+
+    <!-- Plan 3 -->
+    <div class="card">
+      <img class="card-img" src="https://postimg.cc" alt="FF.glory Pro" />
+      <div class="card-body">
+        <div>
+          <h3>FF.glory Pro</h3>
+          <div class="price">₹55 <small>for 16 bots</small></div>
+          <ul>
+            <li>16 glory bots</li>
+            <li>Runs for 30 days</li>
+            <li>Priority delivery</li>
+            <li>Progress updates</li>
+          </ul>
+        </div>
+        <button class="buy-btn" onclick="openTelegram()">Buy now</button>
+      </div>
+    </div>
+
+    <!-- Plan 4 -->
+    <div class="card">
+      <img class="card-img" src="https://postimg.cc" alt="FF.glory PRO Elite" />
+      <div class="card-body">
+        <div>
+          <h3>FF.glory PRO Elite</h3>
+          <div class="price">₹75 <small>for 20 bots</small></div>
+          <ul>
+            <li>20 glory bots</li>
+            <li>Runs for 30 days</li>
+            <li>Fastest delivery</li>
+            <li>Dedicated support</li>
+          </ul>
+        </div>
+        <button class="buy-btn" onclick="openTelegram()">Buy now</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Proof of Glory -->
+  <h2>Proof of Glory</h2>
+  <div class="box" style="text-align:center;">
+    <p style="color:var(--muted); font-size:0.9rem;">In-game results from guilds we have pushed:</p>
+    <img class="proof-img" src="https://postimg.cc" alt="In-game glory proof" />
+  </div>
+
+  <!-- Kitne logo ne kharida -->
+  <h2>Kitne Logo Ne Kharida</h2>
+  <div class="box">
+    <div class="sold-grid">
+      <div class="sold-item"><span>FF.glory Classic</span><strong>18</strong></div>
+      <div class="sold-item"><span>FF.glory Elite</span><strong>11</strong></div>
+      <div class="sold-item"><span>FF.glory Pro</span><strong>7</strong></div>
+      <div class="sold-item"><span>FF.glory PRO Elite</span><strong>4</strong></div>
+    </div>
+  </div>
+
+  <!-- Feedback -->
+  <h2>Tell Us What You Think</h2>
+  <div class="box">
+    <textarea id="revInput" rows="3" placeholder="Apna review ya feedback yahan likhen..."></textarea>
+    <button class="buy-btn" style="width:auto; padding:10px 22px;" onclick="sendRev()">Send Feedback</button>
+  </div>
+</div>
+
+<footer>
+  FF.glory.Pro &copy; 2026 &bull; Not affiliated with Garena.
+</footer>
+
+<div class="float-bar">
+  <a id="tgLink" href="#" target="_blank" class="f-btn tg-btn">✈️ Telegram Group</a>
+  <button class="f-btn ai-btn" onclick="toggleChat()">🤖 AI Assistant</button>
+</div>
+
+<div class="chat-box" id="aiChat">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <strong style="color:var(--accent);">AI Assistant</strong>
+    <span class="close" onclick="toggleChat()">&times;</span>
+  </div>
+  <div class="chat-msg">Namaste! Plans, payment ya order ke baare mein poochiye ya neeche Telegram par judiye.</div>
+  <a id="tgChatLink" href="#" target="_blank" class="buy-btn">Open Telegram Support</a>
+</div>
+
+<div class="modal" id="loginModal">
+  <div class="modal-box">
+    <span class="close" onclick="closeModal('loginModal')">&times;</span>
+    <h3 style="margin-bottom:14px;">Log in</h3>
+    <input type="text" placeholder="Username" />
+    <input type="password" placeholder="Password" />
+    <button class="buy-btn" onclick="closeModal('loginModal')">Log in</button>
+  </div>
+</div>
+
+<div class="modal" id="signupModal">
+  <div class="modal-box">
+    <span class="close" onclick="closeModal('signupModal')">&times;</span>
+    <h3 style="margin-bottom:14px;">Create Account</h3>
+    <input type="text" placeholder="Choose Username" />
+    <input type="password" placeholder="Password" />
+    <input type="password" placeholder="Confirm Password" />
+    <button class="buy-btn" onclick="closeModal('signupModal')">Create account</button>
+  </div>
+</div>
+
+<script>
+  // APNA TELEGRAM GROUP LINK YAHAN DALEN:
+  const TELEGRAM_GROUP_LINK = "https://t.me/+4VQfC49M_qU1ZDg1";
+
+  window.addEventListener("load", () => {
+    setTimeout(() => {
+      document.getElementById("introScreen").classList.add("hide");
+    }, 1300);
+  });
+
+  document.getElementById("tgLink").href = TELEGRAM_GROUP_LINK;
+  document.getElementById("tgChatLink").href = TELEGRAM_GROUP_LINK;
+
+  function openTelegram() {
+    window.open(TELEGRAM_GROUP_LINK, "_blank");
+  }
+
+  function sendRev() {
+    const box = document.getElementById("revInput");
+    if (!box.value.trim()) { alert("Pehle apna feedback likhen!"); return; }
+    alert("Thank you! Aapka feedback submit ho gaya hai.");
+    box.value = "";
+  }
+
+  function toggleChat() {
+    const c = document.getElementById("aiChat");
+    c.style.display = (c.style.display === "block") ? "none" : "block";
+  }
+
+  function openModal(id) { document.getElementById(id).style.display = "flex"; }
+  function closeModal(id) { document.getElementById(id).style.display = "none"; }
+</script>
+</body>
+</html>
